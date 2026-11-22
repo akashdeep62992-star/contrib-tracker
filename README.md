@@ -2,6 +2,8 @@
 
 A Flask + React app that tracks your open-source contributions on GitHub: pull requests, issues, merge rate and progress toward goals like GSoC or LFX. It also finds beginner-friendly issues in the projects you follow.
 
+**Live demo:** https://contrib-tracker.onrender.com (free tier - first load may take ~30s)
+
 ## Features
 
 - **Dashboard**: total PRs, merged PRs, merge rate, average days to merge, a 12-month activity chart, top repositories and a filterable list of every PR and issue you've opened.
