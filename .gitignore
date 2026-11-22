@@ -1,0 +1,11 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+backend/instance/
+.env
+
+# Node
+node_modules/
+frontend/dist/
