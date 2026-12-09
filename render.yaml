@@ -13,11 +13,6 @@ services:
         sync: false # paste your token in the Render dashboard
       - key: APP_PASSWORD
         sync: false # password needed to sync / edit goals on the live site
-      - key: DATABASE_URL
-        fromDatabase:
-          name: contrib-tracker-db
-          property: connectionString
-
-databases:
-  - name: contrib-tracker-db
-    plan: free
+      # No DATABASE_URL: the app uses SQLite and refills it from GitHub on every start.
+      - key: SYNC_ON_START
+        value: "1"

@@ -56,13 +56,13 @@ pytest
 In production the backend and frontend run as **one service**. The `Dockerfile` builds the React app, and Flask serves it alongside the `/api` routes, so there's a single URL and no CORS to configure.
 
 1. Push this repo to GitHub.
-2. In [Render](https://render.com): **New → Blueprint**, then pick the repo. `render.yaml` creates the web service and a PostgreSQL database.
+2. In [Render](https://render.com): **New → Blueprint**, then pick the repo. `render.yaml` creates the web service. It uses SQLite and syncs from GitHub each time it starts.
 3. When prompted, set:
    - `GITHUB_TOKEN`: a GitHub personal access token (no permissions needed).
    - `APP_PASSWORD`: the password required to sync, edit goals or change settings on the live site. Visitors can view the dashboard but can't change anything.
 4. Open the URL Render gives you, click **Unlock**, enter the password, then **Sync from GitHub**.
 
-Notes: free Render services sleep after about 15 minutes idle, so the first request after that takes around 30 seconds. Render's free PostgreSQL database expires after 30 days. Your contributions can be re-synced from GitHub, but goals and tracked repos would need re-adding, so upgrade the database or point `DATABASE_URL` at another Postgres (e.g. Neon) to keep them.
+Notes: free Render services sleep after about 15 minutes idle, so the first request after that takes around 30 seconds. Their disk is temporary, so the SQLite data is reset on each restart; contributions come back automatically (`SYNC_ON_START`), but goals and tracked repos do not. To keep those, set `DATABASE_URL` to a Postgres database (e.g. Neon).
 
 | Env var | Purpose |
 |---|---|

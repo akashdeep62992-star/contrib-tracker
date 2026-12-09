@@ -23,5 +23,8 @@ class Config:
     GITHUB_TOKEN = os.getenv("GITHUB_TOKEN", "").strip()
     # When set, every change (sync, goals, repos, settings) requires this password.
     APP_PASSWORD = os.getenv("APP_PASSWORD", "")
+    # Fetch contributions from GitHub when the app starts, so a fresh database
+    # (e.g. SQLite on a host with a temporary disk) is filled automatically.
+    SYNC_ON_START = os.getenv("SYNC_ON_START", "").lower() in ("1", "true", "yes")
     # Built React app; served by Flask in production when it exists.
     FRONTEND_DIST = os.getenv("FRONTEND_DIST", os.path.join(BACKEND_DIR, "..", "frontend", "dist"))

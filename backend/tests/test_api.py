@@ -195,3 +195,48 @@ def test_changing_username_clears_data(client):
     setup_user(client)
     client.put("/api/settings", json={"username": "someone-else"})
     assert client.get("/api/contributions").get_json() == []
+
+
+def test_sync_on_start_fills_empty_database():
+    import threading
+
+    from app.models import Contribution, Setting
+
+    fake = FakeClient()
+    app = create_app(
+        {
+            "TESTING": True,
+            "SQLALCHEMY_DATABASE_URI": "sqlite:///:memory:",
+            "SQLALCHEMY_ENGINE_OPTIONS": {"poolclass": __import__("sqlalchemy").pool.StaticPool, "connect_args": {"check_same_thread": False}},
+            "GITHUB_USERNAME": "octocat",
+            "GITHUB_CLIENT": fake,
+            "SYNC_ON_START": True,
+        }
+    )
+    for t in threading.enumerate():
+        if t is not threading.current_thread() and t.daemon:
+            t.join(timeout=5)
+    with app.app_context():
+        assert Contribution.query.count() > 0
+        assert Setting.get("last_synced")
+
+
+def test_sync_on_start_logs_github_errors():
+    from app import sync_now
+    from app.models import Contribution
+
+    class Broken:
+        def search_issues(self, query, max_items=1000):
+            raise GitHubError("GitHub API error 403: rate limited")
+
+    app = create_app(
+        {
+            "TESTING": True,
+            "SQLALCHEMY_DATABASE_URI": "sqlite:///:memory:",
+            "GITHUB_USERNAME": "octocat",
+            "GITHUB_CLIENT": Broken(),
+        }
+    )
+    sync_now(app)  # must not raise
+    with app.app_context():
+        assert Contribution.query.count() == 0
